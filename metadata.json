@@ -1,0 +1,6 @@
+{
+  "name": "RegisLedger University Portal",
+  "description": "University course registration, attendance analytics, real-time messaging, and student grade tracking platform for administrators, faculty, and students.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

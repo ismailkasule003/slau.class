@@ -1,0 +1,52 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-sans: 'Public Sans', system-ui, sans-serif;
+    --font-inter: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: var(--font-inter);
+    --default-mono-font-family: var(--font-inter);
+    --slau-crimson: #9e0b1e;
+    --slau-crimson-hover: #7f0918;
+    --slau-umber: #68362f;
+    --slau-gold: #eab308;
+    --slau-blue: #2d3a8c;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, kbd, samp, pre {
+    font-family: var(--font-inter);
+  }
+}
+
+@layer utilities {
+  .font-inter,
+  .font-mono {
+    font-family: var(--font-inter);
+  }
+}
+
+.bg-slau-gradient {
+  background: linear-gradient(90deg, #68362f 0%, #8e1824 52%, #a8081c 100%);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

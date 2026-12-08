@@ -1,0 +1,512 @@
+{
+  "entities": {
+    "InstitutionConfig": {
+      "title": "InstitutionConfig",
+      "description": "Public university branding and active academic term configuration displayed on the login screen and portal header.",
+      "type": "object",
+      "properties": {
+        "universityName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "tagline": { "type": "string", "minLength": 0, "maxLength": 180 },
+        "logoUrl": { "type": "string", "minLength": 0, "maxLength": 260000 },
+        "academicTerm": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "defaultSemesterTuition": { "type": "number" },
+        "courseworkMinTuitionPercent": { "type": "number" },
+        "examMinTuitionPercent": { "type": "number" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["universityName", "academicTerm", "updatedBy", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Academic directory profile for students, faculty, and administrators without sensitive PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["student", "faculty", "admin"] },
+        "regNumber": { "type": "string", "minLength": 0, "maxLength": 48 },
+        "department": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "yearOfStudy": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "semester": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "accountStatus": { "type": "string", "enum": ["active", "pending", "deactivated"] },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 150000 },
+        "shareDirectoryProfile": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "shareDirectoryProfile", "createdAt", "updatedAt"]
+    },
+    "UserPrivateSettings": {
+      "title": "UserPrivateSettings",
+      "description": "Isolated PII and privacy/notification settings strictly accessible to the user or admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "emailAlerts": { "type": "boolean" },
+        "pushMaterials": { "type": "boolean" },
+        "pushAbsence": { "type": "boolean" },
+        "pushEvents": { "type": "boolean" },
+        "showInClassAnalytics": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "emailAlerts", "pushMaterials", "pushAbsence", "pushEvents", "showInClassAnalytics", "updatedAt"]
+    },
+    "StudentRosterEntry": {
+      "title": "StudentRosterEntry",
+      "description": "Pre-enrolled student registry keyed by normalized registration number for assigning semester course units.",
+      "type": "object",
+      "properties": {
+        "regNumber": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "department": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "yearOfStudy": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "semester": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "assignedCourseIds": { "type": "array" },
+        "claimedUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "accountStatus": { "type": "string", "enum": ["active", "pending", "deactivated"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["regNumber", "fullName", "department", "semester", "assignedCourseIds", "claimedUid", "createdBy", "createdAt", "updatedAt"]
+    },
+    "FacultyRegistryEntry": {
+      "title": "FacultyRegistryEntry",
+      "description": "Authorized university administrators and faculty/lecturers added inside the Admin Portal.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "fullName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "department": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "assignedRole": { "type": "string", "enum": ["admin", "faculty"] },
+        "authorizedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "assignedRole", "authorizedBy", "createdAt"]
+    },
+    "CourseUnit": {
+      "title": "CourseUnit",
+      "description": "University course unit added by administrators or faculty. Empty by default until added.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "semester": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "credits": { "type": "number" },
+        "scheduleDay": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "scheduleTime": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "room": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "zoomUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "lecturerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lecturerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "institutionActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "title", "department", "semester", "credits", "scheduleDay", "scheduleTime", "room", "lecturerUid", "lecturerName", "institutionActive", "createdAt", "updatedAt"]
+    },
+    "AcademicSemester": {
+      "title": "AcademicSemester",
+      "description": "University academic semester period with admin-defined beginning and ending dates governing module registration open/closed windows.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "startDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "endDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "institutionActive": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "startDate", "endDate", "institutionActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "Semester course unit registration linking an individual student to a course unit.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentRegNumber": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "courseTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "credits": { "type": "number" },
+        "semester": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "scheduleDay": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "scheduleTime": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "room": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "zoomUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "lecturerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lecturerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["enrolled", "dropped"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "studentRegNumber", "studentName", "courseId", "courseCode", "courseTitle", "credits", "semester", "scheduleDay", "scheduleTime", "room", "lecturerUid", "lecturerName", "status", "createdAt", "updatedAt"]
+    },
+    "Assessment": {
+      "title": "Assessment",
+      "description": "Coursework, quiz, or exam created by a lecturer for a course unit.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "courseTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "lecturerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "type": { "type": "string", "enum": ["coursework", "exam", "quiz", "project"] },
+        "maxScore": { "type": "number" },
+        "weightPercent": { "type": "number" },
+        "dueDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "minTuitionPercent": { "type": "number" },
+        "allowAnswerSheetDownload": { "type": "boolean" },
+        "allowCopyPaste": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "courseCode", "courseTitle", "lecturerUid", "title", "type", "maxScore", "weightPercent", "dueDate", "published", "createdAt", "updatedAt"]
+    },
+    "GradeRecord": {
+      "title": "GradeRecord",
+      "description": "Student assessment score and real-time participation record.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentRegNumber": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "assessmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assessmentTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "assessmentType": { "type": "string", "enum": ["coursework", "exam", "quiz", "project"] },
+        "lecturerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "participationScore": { "type": "number" },
+        "remarks": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "studentRegNumber", "studentName", "courseId", "courseCode", "assessmentId", "assessmentTitle", "assessmentType", "lecturerUid", "score", "maxScore", "participationScore", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Per-session student attendance and participation tracking.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentRegNumber": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "lecturerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "weekNumber": { "type": "number" },
+        "status": { "type": "string", "enum": ["present", "late", "absent", "excused"] },
+        "participationPoints": { "type": "number" },
+        "checkInMethod": { "type": "string", "enum": ["lecturer", "zoom_live"] },
+        "arrivalTime": { "type": "string", "minLength": 0, "maxLength": 16 },
+        "departureTime": { "type": "string", "minLength": 0, "maxLength": 16 },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "studentRegNumber", "studentName", "courseId", "courseCode", "lecturerUid", "sessionDate", "weekNumber", "status", "participationPoints", "createdAt", "updatedAt"]
+    },
+    "CourseMaterial": {
+      "title": "CourseMaterial",
+      "description": "Centralized document repository item for a course unit.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "courseTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "lecturerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lecturerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["lecture_notes", "slides", "syllabus", "lab_guide", "reading"] },
+        "description": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "resourceUrl": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "fileName": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "fileDataUrl": { "type": "string", "minLength": 0, "maxLength": 550000 },
+        "fileSizeBytes": { "type": "number" },
+        "mimeType": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "courseCode", "courseTitle", "lecturerUid", "lecturerName", "title", "category", "published", "createdAt", "updatedAt"]
+    },
+    "StudyGroup": {
+      "title": "StudyGroup",
+      "description": "Collaborative student breakout study group session scoped to an enrolled course module.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "courseTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "topic": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "sessionDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "sessionTime": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "meetingMode": { "type": "string", "enum": ["online", "in_person"] },
+        "meetingLink": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "location": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "creatorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "creatorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "creatorRegNumber": { "type": "string", "minLength": 0, "maxLength": 48 },
+        "maxMembers": { "type": "number" },
+        "memberUids": { "type": "array" },
+        "memberNames": { "type": "array" },
+        "status": { "type": "string", "enum": ["open", "full", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "courseCode", "courseTitle", "topic", "sessionDate", "sessionTime", "meetingMode", "creatorUid", "creatorName", "maxMembers", "memberUids", "memberNames", "status", "createdAt", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Private encrypted-access message between student and lecturer or teaching assistant.",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "senderRole": { "type": "string", "enum": ["student", "faculty", "admin"] },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "participantUids": { "type": "array" },
+        "courseCode": { "type": "string", "minLength": 0, "maxLength": 24 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderUid", "senderName", "senderRole", "recipientUid", "recipientName", "participantUids", "subject", "body", "read", "createdAt", "updatedAt"]
+    },
+    "CampusEvent": {
+      "title": "CampusEvent",
+      "description": "Real-time campus announcement or academic calendar event.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["academic", "registration", "examination", "holiday", "seminar", "campus_life", "deadline"] },
+        "eventDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "endDate": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 1200 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "isCampusWide": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "eventDate", "location", "authorUid", "authorName", "isCampusWide", "createdAt", "updatedAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "Real-time push notification delivered to a student or faculty member.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["material", "absence", "assessment", "event", "message"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "courseCode": { "type": "string", "minLength": 0, "maxLength": 24 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "type", "title", "message", "read", "createdAt", "updatedAt"]
+    },
+    "MissedClassSummary": {
+      "title": "MissedClassSummary",
+      "description": "Automated email summary record generated when a student is marked absent.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentRegNumber": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "lecturerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "sessionDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "summaryBody": { "type": "string", "minLength": 2, "maxLength": 4000 },
+        "dispatchStatus": { "type": "string", "enum": ["sent_smtp", "queued_in_app"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "studentRegNumber", "studentName", "lecturerUid", "courseId", "courseCode", "sessionDate", "subject", "summaryBody", "dispatchStatus", "createdAt", "updatedAt"]
+    },
+    "TuitionAccount": {
+      "title": "TuitionAccount",
+      "description": "Student semester tuition balance, paid percentage, and approval clearance state.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentRegNumber": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "semester": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "totalTuitionFee": { "type": "number" },
+        "amountPaid": { "type": "number" },
+        "paidPercent": { "type": "number" },
+        "manualApprovalOverride": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "studentRegNumber", "studentName", "semester", "totalTuitionFee", "amountPaid", "paidPercent", "manualApprovalOverride", "updatedAt"]
+    },
+    "TuitionPayment": {
+      "title": "TuitionPayment",
+      "description": "Tuition payment transaction recorded in the Student Payment Portal.",
+      "type": "object",
+      "properties": {
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentRegNumber": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "semester": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "amountPaid": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["mobile_money", "bank_transfer", "card", "bursar_voucher"] },
+        "referenceCode": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["verified", "pending_verification", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentUid", "studentRegNumber", "studentName", "semester", "amountPaid", "paymentMethod", "referenceCode", "status", "createdAt", "updatedAt"]
+    },
+    "AssessmentSubmission": {
+      "title": "AssessmentSubmission",
+      "description": "Student answer sheet submission for an approved coursework or examination.",
+      "type": "object",
+      "properties": {
+        "assessmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "courseCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "lecturerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentRegNumber": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "yearOfStudy": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "semester": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "answerText": { "type": "string", "minLength": 0, "maxLength": 10000 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["assessmentId", "courseId", "courseCode", "lecturerUid", "studentUid", "studentRegNumber", "studentName", "yearOfStudy", "semester", "answerText", "submittedAt", "updatedAt"]
+    },
+    "UniversityIntegrationConfig": {
+      "title": "UniversityIntegrationConfig",
+      "description": "Admin-only university student information feed connector configuration without raw secrets.",
+      "type": "object",
+      "properties": {
+        "providerLabel": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "feedType": { "type": "string", "enum": ["json_api", "csv_url"] },
+        "endpointUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "regField": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "nameField": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "departmentField": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "yearField": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "semesterField": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "defaultCourseIds": { "type": "array" },
+        "lastSyncCount": { "type": "number" },
+        "lastSyncedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["providerLabel", "feedType", "regField", "nameField", "departmentField", "yearField", "semesterField", "defaultCourseIds", "lastSyncCount", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/institution/{docId}": {
+      "schema": { "$ref": "#/entities/InstitutionConfig" },
+      "description": "University branding configuration (name, logo, active term)."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public/directory academic user profiles."
+    },
+    "/users/{userId}/private/{settingId}": {
+      "schema": { "$ref": "#/entities/UserPrivateSettings" },
+      "description": "Strictly private PII and privacy/notification settings."
+    },
+    "/studentRoster/{regKey}": {
+      "schema": { "$ref": "#/entities/StudentRosterEntry" },
+      "description": "Pre-enrolled student roster keyed by normalized registration number."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/CourseUnit" },
+      "description": "Catalog of university course units."
+    },
+    "/academicSemesters/{semesterId}": {
+      "schema": { "$ref": "#/entities/AcademicSemester" },
+      "description": "Admin-defined academic semesters with start and end dates."
+    },
+    "/enrollments/{enrollmentId}": {
+      "schema": { "$ref": "#/entities/Enrollment" },
+      "description": "Student semester course unit enrollments."
+    },
+    "/assessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/Assessment" },
+      "description": "Coursework assignments, quizzes, and examinations."
+    },
+    "/grades/{gradeId}": {
+      "schema": { "$ref": "#/entities/GradeRecord" },
+      "description": "Student assessment grades and participation scores."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Per-session student attendance and participation records."
+    },
+    "/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/CourseMaterial" },
+      "description": "Centralized course document repository."
+    },
+    "/studyGroups/{groupId}": {
+      "schema": { "$ref": "#/entities/StudyGroup" },
+      "description": "Student collaborative breakout study group sessions scoped by enrolled module."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "Direct messaging portal between students and faculty/TAs."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/CampusEvent" },
+      "description": "Real-time campus events and academic calendar milestones."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "Real-time push notifications for materials, absences, and deadlines."
+    },
+    "/missedClassSummaries/{summaryId}": {
+      "schema": { "$ref": "#/entities/MissedClassSummary" },
+      "description": "Automated email summaries for missed sessions."
+    },
+    "/tuitionAccounts/{studentUid}": {
+      "schema": { "$ref": "#/entities/TuitionAccount" },
+      "description": "Per-student semester tuition ledger and approval status."
+    },
+    "/tuitionPayments/{paymentId}": {
+      "schema": { "$ref": "#/entities/TuitionPayment" },
+      "description": "Student tuition payment transactions."
+    },
+    "/assessmentSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/AssessmentSubmission" },
+      "description": "Student answer sheet responses for approved assessments."
+    },
+    "/facultyRegistry/{emailKey}": {
+      "schema": { "$ref": "#/entities/FacultyRegistryEntry" },
+      "description": "Authorized university administrators and faculty members managed by admins."
+    },
+    "/universityIntegrations/{integrationId}": {
+      "schema": { "$ref": "#/entities/UniversityIntegrationConfig" },
+      "description": "Admin-only university SIS feed configuration and sync metadata."
+    }
+  }
+}
